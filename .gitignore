@@ -1,0 +1,11 @@
+/build/
+/dist/
+/node_modules/
+/sign/
+/kern-rpk-*/
+/.temp_kern-rpk-*/
+*.pem
+*.key
+.env
+.env.*
+__pycache__/

@@ -1,0 +1,62 @@
+<template>
+  <div class="page">
+    <div id="stage" class="surface" style="background-color:{{color}}" @swipe="swipe"></div>
+    <div class="surface message" if="{{status}}">
+      <text>{{status}}</text>
+      <text class="exit" @click="close">返回</text>
+    </div>
+  </div>
+</template>
+<script>
+/* global $app_require$ */
+import file from '@system.file'
+import {attachReader} from '../../common/resources.js'
+import device from '@system.device'
+import router from '@system.router'
+import config from '../../common/config.js'
+import {supported} from '../../common/device.js'
+import {createStage} from '../../common/stage.js'
+const bg = '#f4eddd'
+let stage = null,release=null
+export default {
+  private: {color:bg, status:'', ready:false, visible:false, locked:false},
+  onInit() {
+    stage = createStage({config, background:bg, resolve:name=>$app_require$(name),
+      ready:program=>{
+        if(release)release()
+        release=attachReader(program,file,msg=>{this.status=msg})
+      },
+      element:()=>this.$element('stage'), color:c=>{this.color=c},
+      back:allowed=>{this.locked=!allowed},
+      ended:msg=>{if(msg) this.status=msg; else router.back()}
+    })
+    const current = stage
+    device.getInfo({success:info=>{
+      if (stage !== current) return
+      if (!supported(info)) {
+        this.status='仅支持小米手环 11 · 4.100.211\n'+(info.product || info.model || '未知设备')+'\n'+(info.osVersionName || '未知固件')
+        return
+      }
+      this.ready=true
+      if(this.visible) stage.open()
+    }, fail:()=>{this.status='无法核对设备与固件'}})
+  },
+  onShow() { this.visible=true; stage.show(); if(this.ready && !this.status) stage.open() },
+  onHide() { this.visible=false; stage.hide() },
+  onDestroy() { if(release)release();release=null;stage.destroy();stage=null },
+  onBackPress() { if(this.locked) stage.back(); return this.locked },
+  close() { router.back() },
+  swipe(e) {
+    if(e.stopPropagation) e.stopPropagation()
+    if(e.preventDefault) e.preventDefault()
+    if(e.direction==='right') { if(this.locked) stage.back(); else router.back() }
+  }
+}
+</script>
+<style>
+.page {background-color:#f4eddd;}
+.surface {position:absolute;left:0px;right:0px;top:0px;bottom:0px;}
+.message {flex-direction:column;justify-content:center;align-items:center;background-color:#f4eddd;}
+text {text-align:center;color:#312a23;width:182px;font-size:19px;}
+.exit {margin-top:30px;border-radius:22px;background-color:#ad3928;color:#fff3dc;width:130px;height:48px;}
+</style>

@@ -1,0 +1,43 @@
+{
+  "title": "星屑",
+  "memory": 256,
+  "compatible": ["2ee9459a", "34810ce6", "c06eba1c"],
+  "subtitle": "VISUAL NOVEL",
+  "package": "com.xingxie.engine",
+  "entry": "focus",
+  "cover": "cover",
+  "images": {
+    "coast": "art/coast.png",
+    "dawn": "art/dawn.png",
+    "lucent": "art/lucent.png",
+    "blink": "art/blink.png",
+    "skyline": "art/panorama.png",
+    "plate":"art/plate.png"
+  },
+  "scenes": {
+    "cover":{"background":"plate"},
+    "night": {"background": "coast", "actors": [{"image":"lucent", "blink":["blink",40,63], "x": 6, "y": 42, "width": 200}], "fx":"petals"},
+    "gold": {"background": "dawn", "actors": [{"image":"lucent", "blink":["blink",40,63], "x": -5, "y": 24, "width": 222}], "fx":"snow"},
+    "rain": {"background": "coast", "fx":"rain"},
+    "harbor": {"background":"skyline", "panorama":424, "fx":"petals", "actors":[{"image":"lucent", "x":-24, "y":87, "width":260}]},
+    "harborSnow": {"background":"skyline", "panorama":424, "fx":"snow", "actors":[{"image":"lucent", "x":-24, "y":87, "width":260}]},
+    "harborRain": {"background":"skyline", "panorama":424, "fx":"rain"}
+  },
+  "vars": {"light":0},
+  "nodes": {
+    "focus": {"chapter":"舞台校准","gallery":"山岚", "variants":["harbor","harborSnow","harborRain"],"scene":"night", "speaker":"演出预览", "text":"轻触翻页。\n下滑打开菜单。\n长按欣赏画面。", "next":"choose", "transition":"fade"},
+    "choose": {"scene":"night", "text":"切换舞台光线", "choices":[
+      {"label":"晨光与飞雪", "set":{"light":1}, "to":"warm"},
+      {"label":"山岚与骤雨", "set":{"light":0}, "to":"cold"}
+    ]},
+    "warm": {"gallery":"天光","scene":"gold", "speaker":"晨光", "text":"立绘在呼吸。\n双指轻触，可以\n隐藏界面。", "transition":"wipe", "next":"check"},
+    "cold": {"gallery":"天光","scene":"rain", "speaker":"山岚", "text":"雨幕已开启。\n上滑查看记录，\n点选可以回溯。", "transition":"flash", "next":"check"},
+    "check": {"chapter":"分支校验","scene":"night", "text":"查看分支结果", "choices":[
+      {"label":"晨光已记录", "when":["light","==",1], "to":"finish"},
+      {"label":"山岚已记录", "when":["light","==",0], "to":"rainEnd"},
+      {"label":"再试一次", "to":"choose"}
+    ]},
+    "finish": {"gallery":"终幕","scene":"gold", "text":"晨光分支测试完成。", "end":true,"ending":"晴日"},
+    "rainEnd":{"scene":"rain","text":"雨幕分支测试完成。","end":true,"ending":"雨幕"}
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "xingxie-band11",
+  "private": true,
+  "version": "0.5.1",
+  "type": "module",
+  "scripts": {
+    "check": "node tools/build.mjs check",
+    "preview": "node tools/build.mjs preview",
+    "test": "node tools/build.mjs preview && node --test tests/*.test.mjs",
+    "build": "node tools/build.mjs device && node tests/rpk.mjs"
+  }
+}
